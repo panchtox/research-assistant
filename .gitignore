@@ -1,0 +1,39 @@
+# ── Python ────────────────────────────────────────────────────────────────────
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+.Python
+*.egg-info/
+dist/
+build/
+.venv/
+venv/
+env/
+
+# ── Node / Frontend ───────────────────────────────────────────────────────────
+frontend/node_modules/
+frontend/dist/
+
+# ── User data (workspaces: PDFs, KGs, results) ───────────────────────────────
+# Ignore all workspace subdirectories (user-specific data)
+storage/workspaces/*/
+
+# Keep old backend/storage empty dirs (legacy)
+backend/storage/uploads/
+backend/storage/results/
+
+# ── Settings (may contain API keys) ─────────────────────────────────────────
+storage/settings.json
+backend/storage/settings.json
+
+# ── OS / IDE ──────────────────────────────────────────────────────────────────
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# ── Logs ──────────────────────────────────────────────────────────────────────
+*.log
