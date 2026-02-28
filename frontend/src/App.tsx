@@ -1,20 +1,22 @@
 import { useCallback, useEffect, useState } from 'react'
-import { BookOpen, FlaskConical, Network, Settings } from 'lucide-react'
+import { BookOpen, ClipboardList, FlaskConical, Network, Settings } from 'lucide-react'
 import PaperLibrary from './components/PaperLibrary'
 import AnalyzeView from './components/AnalyzeView'
 import KGView from './components/KGView'
+import ScreeningView from './components/ScreeningView'
 import SettingsView from './components/SettingsView'
 import WorkspaceSelector from './components/WorkspaceSelector'
 import { workspacesApi } from './services/api'
 import type { Workspace } from './types'
 
-type Tab = 'library' | 'analyze' | 'graph' | 'settings'
+type Tab = 'library' | 'analyze' | 'graph' | 'screening' | 'settings'
 
 const tabs = [
-  { id: 'library' as Tab, label: 'Library', Icon: BookOpen },
-  { id: 'analyze' as Tab, label: 'Analyze', Icon: FlaskConical },
-  { id: 'graph'   as Tab, label: 'Graph',   Icon: Network },
-  { id: 'settings' as Tab, label: 'Settings', Icon: Settings },
+  { id: 'library'   as Tab, label: 'Library',   Icon: BookOpen },
+  { id: 'analyze'   as Tab, label: 'Analyze',    Icon: FlaskConical },
+  { id: 'graph'     as Tab, label: 'Graph',      Icon: Network },
+  { id: 'screening' as Tab, label: 'Screening',  Icon: ClipboardList },
+  { id: 'settings'  as Tab, label: 'Settings',   Icon: Settings },
 ]
 
 export default function App() {
@@ -130,6 +132,9 @@ export default function App() {
             )}
             {activeTab === 'graph' && (
               <KGView workspace={activeWorkspace} />
+            )}
+            {activeTab === 'screening' && (
+              <ScreeningView workspace={activeWorkspace} />
             )}
             {activeTab === 'settings' && <SettingsView />}
           </>

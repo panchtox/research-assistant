@@ -9,7 +9,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
 from fastapi.responses import FileResponse
 
-from routers import papers, kg, analysis, settings as settings_router, workspaces as workspaces_router, embed_proxy
+from routers import papers, kg, analysis, settings as settings_router, workspaces as workspaces_router, embed_proxy, screening as screening_router
 
 app = FastAPI(title="Research Assistant API", version="1.0.0")
 
@@ -27,6 +27,7 @@ app.include_router(kg.router, prefix="/api/kg", tags=["kg"])
 app.include_router(analysis.router, prefix="/api/analysis", tags=["analysis"])
 app.include_router(settings_router.router, prefix="/api/settings", tags=["settings"])
 app.include_router(embed_proxy.router, prefix="/api/google-embeddings", tags=["embed-proxy"])
+app.include_router(screening_router.router, prefix="/api/screening", tags=["screening"])
 
 
 @app.get("/api/health")

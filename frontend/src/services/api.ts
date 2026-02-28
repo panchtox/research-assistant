@@ -1,4 +1,4 @@
-import type { AnalysisResult, AppSettings, KGGraph, KGInfo, Paper, ProgressEvent, Workspace } from '../types'
+import type { AnalysisResult, AppSettings, KGGraph, KGInfo, Paper, ProgressEvent, ScreeningCriteria, ScreeningEvent, ScreeningSession, ScreeningSessionSummary, Workspace } from '../types'
 
 const BASE = '/api'
 
@@ -135,4 +135,77 @@ export const analysisApi = {
 export const settingsApi = {
   get: (): Promise<AppSettings> => get('/settings'),
   save: (s: AppSettings): Promise<{ ok: boolean }> => put('/settings', s),
+}
+
+// Screening
+export const screeningApi = {
+  listSessions: (workspaceId: string): Promise<ScreeningSessionSummary[]> =>
+    get(`/screening/sessions${qs(workspaceId)}`),
+
+  createSession: (
+    workspaceId: string,
+    body: { name: string; criteria: ScreeningCriteria; extract_fields: string[] },
+  ): Promise<ScreeningSession> =>
+    post(`/screening/sessions${qs(workspaceId)}`, body),
+
+  getSession: (workspaceId: string, sessionId: string): Promise<ScreeningSession> =>
+    get(`/screening/sessions/${sessionId}${qs(workspaceId)}`),
+
+  deleteSession: (workspaceId: string, sessionId: string): Promise<{ ok: boolean }> =>
+    del(`/screening/sessions/${sessionId}${qs(workspaceId)}`),
+
+  screen: async (
+    workspaceId: string,
+    sessionId: string,
+    files: File[],
+    runExtraction = false,
+  ): Promise<{ session_id: string; paper_count: number }> => {
+    const form = new FormData()
+    files.forEach(f => form.append('files', f))
+    const res = await fetch(
+      `${BASE}/screening/sessions/${sessionId}/screen${qs(workspaceId)}&run_extraction=${runExtraction}`,
+      { method: 'POST', body: form },
+    )
+    if (!res.ok) {
+      const err = await res.json().catch(() => ({ detail: res.statusText }))
+      throw new Error(err.detail ?? 'Screening failed')
+    }
+    return res.json()
+  },
+
+  streamSession: (
+    workspaceId: string,
+    sessionId: string,
+    jobType: string,
+    onEvent: (e: ScreeningEvent) => void,
+  ): EventSource => {
+    const es = new EventSource(
+      `${BASE}/screening/sessions/${sessionId}/stream${qs(workspaceId)}&job_type=${jobType}`,
+    )
+    let completed = false
+    es.addEventListener('progress', e => onEvent(JSON.parse((e as MessageEvent).data)))
+    es.addEventListener('paper_done', e =>
+      onEvent({ ...JSON.parse((e as MessageEvent).data), type: 'paper_done' }),
+    )
+    es.addEventListener('error', e => {
+      const data = (e as MessageEvent).data
+      if (data) {
+        try { onEvent(JSON.parse(data)) }
+        catch { onEvent({ type: 'error', message: 'Streaming error' }) }
+      } else if (!completed && es.readyState === EventSource.CLOSED) {
+        onEvent({ type: 'error', message: 'Connection error' })
+      }
+    })
+    es.addEventListener('done', () => { completed = true; es.close(); onEvent({ type: 'done' }) })
+    return es
+  },
+
+  extract: (
+    workspaceId: string,
+    sessionId: string,
+  ): Promise<{ session_id: string; status: string }> =>
+    post(`/screening/sessions/${sessionId}/extract${qs(workspaceId)}`),
+
+  exportUrl: (workspaceId: string, sessionId: string, fmt = 'csv'): string =>
+    `${BASE}/screening/sessions/${sessionId}/export${qs(workspaceId)}&fmt=${fmt}`,
 }

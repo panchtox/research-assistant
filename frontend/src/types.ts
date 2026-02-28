@@ -139,6 +139,67 @@ export interface KGGraph {
   edges: KGEdge[]
 }
 
+// ── Screening types ───────────────────────────────────────────────────────────
+
+export interface ScreeningCriteria {
+  criteria_type: 'pico' | 'custom'
+  population_inclusion?: string
+  population_exclusion?: string
+  intervention_inclusion?: string
+  intervention_exclusion?: string
+  comparison_inclusion?: string
+  comparison_exclusion?: string
+  outcome_criteria?: string
+  custom_criteria?: string
+}
+
+export interface ScreeningPaper {
+  filename: string
+  file_hash: string
+  screening_status: 'Include' | 'Exclude' | 'Maybe' | 'error'
+  screening_reason: string
+  title: string
+  author: string
+  year: string
+  confidence: number
+  flags: string[]
+  extracted: Record<string, string> | null
+  extraction_confidence?: number
+}
+
+export interface ScreeningSession {
+  session_id: string
+  workspace_id: string
+  name: string
+  criteria: ScreeningCriteria
+  extract_fields: string[]
+  papers: ScreeningPaper[]
+  status: 'idle' | 'running' | 'done'
+  created_at: string
+  updated_at: string
+}
+
+export interface ScreeningSessionSummary {
+  session_id: string
+  name: string
+  criteria_type: 'pico' | 'custom'
+  paper_count: number
+  included: number
+  excluded: number
+  maybe: number
+  status: 'idle' | 'running' | 'done'
+  created_at: string
+}
+
+export interface ScreeningEvent {
+  type: 'progress' | 'paper_done' | 'error' | 'done' | 'heartbeat'
+  message?: string
+  progress?: number
+  filename?: string
+  status?: string
+  confidence?: number
+}
+
 // ─────────────────────────────────────────────────────────────────────────────
 
 export interface AppSettings {
